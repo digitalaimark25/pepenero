@@ -104,8 +104,7 @@ export const BRANCH_CONFIG: Record<BranchId, BranchConfig> = {
       "Korba street parking can be busy — we honor a 15-minute grace period.",
     atmosphere:
       "Tucked among Heliopolis's historic arcades, offering intimate candlelit tables and a breezy evening terrace.",
-    mapsUrl:
-      "https://www.google.com/maps/search/?api=1&query=Pepenero+18+Baghdad+St+Korba+Heliopolis+Cairo",
+    mapsUrl: "https://maps.app.goo.gl/p3HpkeALkaGfKKkE7",
     image: SITE_MEDIA.korbaBranch,
     imageAlt:
       "Warm intimate dining room with lush greenery and amber lighting reflecting Pepenero Korba",
@@ -152,8 +151,7 @@ export const BRANCH_CONFIG: Record<BranchId, BranchConfig> = {
     parkingNote: "Ample mall & valet parking available.",
     atmosphere:
       "Spacious contemporary elegance in the heart of New Cairo, designed for unhurried dinners and lively patio evenings.",
-    mapsUrl:
-      "https://www.google.com/maps/search/?api=1&query=Pepenero+O1+Mall+Mohammed+Nagib+Axis+New+Cairo",
+    mapsUrl: "https://maps.app.goo.gl/LoQnwkTDHA9ryRSi9",
     image: SITE_MEDIA.newCairoBranch,
     imageAlt:
       "Upscale contemporary evening dining room with warm pendant lights reflecting Pepenero New Cairo",

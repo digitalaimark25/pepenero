@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, BookOpen } from "lucide-react";
+import { ArrowUpRight, BookOpen, FileText } from "lucide-react";
 import {
   MENU_CATEGORIES,
   RESTAURANT_CONFIG,
@@ -12,17 +12,10 @@ import {
 import { BRAND_MEDIA } from "@/config/media";
 
 export function MenuPreview() {
-  const [activeId, setActiveId] = useState<MenuCategoryId>("antipasti");
-  const [showMenuNotice, setShowMenuNotice] = useState(false);
+  const [activeId, setActiveId] = useState<MenuCategoryId>("cheese-wheel");
 
   const activeCategory =
     MENU_CATEGORIES.find((cat) => cat.id === activeId) ?? MENU_CATEGORIES[0];
-
-  const handleFullMenuClick = () => {
-    if (RESTAURANT_CONFIG.fullMenuIsPlaceholder) {
-      setShowMenuNotice(true);
-    }
-  };
 
   return (
     <section
@@ -58,20 +51,20 @@ export function MenuPreview() {
             A Taste of Pepenero
           </p>
           <h2 className="mb-5 font-serif text-4xl font-medium leading-[1.15] tracking-[0.02em] text-ink sm:text-5xl">
-            Curated Menu Preview
+            Official Menu Highlights
           </h2>
           <p className="max-w-xl text-sm leading-relaxed text-ink/75 sm:text-base">
-            Timeless recipes from Rome, Milan, and Puglia—prepared fresh daily
-            using imported Italian cheeses, San Marzano tomatoes, and slow-aged
-            dough.
+            Curated directly from our Cairo kitchen — featuring our signature
+            Monday &amp; Wednesday Cheese Wheel pasta, buffalo mozzarella pizza,
+            and family recipes.
           </p>
         </motion.div>
 
-        {/* Category Tabs (clean spacing & underline aligned directly to each tab) */}
+        {/* Category Tabs */}
         <div
           role="tablist"
           aria-label="Menu categories"
-          className="mt-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 border-b border-ink/12 pb-4 sm:gap-x-10"
+          className="mt-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 border-b border-ink/12 pb-4 sm:gap-x-9"
         >
           {MENU_CATEGORIES.map((category) => {
             const isActive = category.id === activeId;
@@ -83,11 +76,8 @@ export function MenuPreview() {
                 id={`tab-${category.id}`}
                 aria-selected={isActive}
                 aria-controls={`panel-${category.id}`}
-                onClick={() => {
-                  setActiveId(category.id);
-                  setShowMenuNotice(false);
-                }}
-                className={`relative cursor-pointer px-1 pb-2.5 text-xs font-semibold uppercase tracking-[0.2em] transition-colors duration-300 sm:text-[13px] sm:tracking-[0.22em] ${
+                onClick={() => setActiveId(category.id)}
+                className={`relative cursor-pointer px-1 pb-2.5 text-xs font-semibold uppercase tracking-[0.18em] transition-colors duration-300 sm:text-[13px] sm:tracking-[0.2em] ${
                   isActive ? "text-ink" : "text-ink/55 hover:text-ink/90"
                 }`}
               >
@@ -117,7 +107,7 @@ export function MenuPreview() {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="mt-12 grid gap-8 md:gap-10 lg:grid-cols-12 lg:items-start lg:gap-14"
           >
-            {/* Editorial Photograph Card (caption in normal flex flow below photo) */}
+            {/* Editorial Photograph Card */}
             <div className="lg:col-span-5">
               <div className="overflow-hidden rounded-sm border border-ink/12 bg-parchment-deep/75 shadow-[0_24px_60px_rgba(14,13,12,0.08)]">
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-espresso sm:aspect-[5/4] lg:aspect-[4/5]">
@@ -149,25 +139,37 @@ export function MenuPreview() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
-                      duration: 0.35,
-                      delay: idx * 0.05,
+                      duration: 0.3,
+                      delay: idx * 0.04,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="flex flex-col gap-2 py-6 sm:py-7"
+                    className="flex flex-col gap-1.5 py-5 sm:py-6"
                   >
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
-                      <h3 className="font-serif text-2xl font-semibold leading-tight tracking-[0.01em] text-ink sm:text-[1.75rem]">
-                        {dish.name}
-                      </h3>
-                      {dish.tag && (
-                        <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.24em] text-terracotta">
-                          {dish.tag}
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <h3 className="font-serif text-2xl font-semibold leading-tight tracking-[0.01em] text-ink sm:text-[1.68rem]">
+                          {dish.name}
+                        </h3>
+                        {dish.tag && (
+                          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.2em] text-terracotta">
+                            {dish.tag}
+                          </span>
+                        )}
+                      </div>
+                      {typeof dish.price === "number" && (
+                        <span className="shrink-0 font-serif text-xl font-semibold tracking-[0.02em] text-ink">
+                          {dish.price}{" "}
+                          <span className="font-sans text-[10px] font-medium uppercase tracking-[0.14em] text-ink/60">
+                            EGP
+                          </span>
                         </span>
                       )}
                     </div>
-                    <p className="font-serif text-sm italic leading-snug text-ink/60 sm:text-[0.95rem]">
-                      {dish.italianSubtitle}
-                    </p>
+                    {dish.italianSubtitle && (
+                      <p className="font-serif text-sm italic leading-snug text-ink/60">
+                        {dish.italianSubtitle}
+                      </p>
+                    )}
                     <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink/80">
                       {dish.description}
                     </p>
@@ -175,63 +177,34 @@ export function MenuPreview() {
                 ))}
               </div>
 
-              {/* Full Menu Action */}
-              <div className="mt-8 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
+              {/* Tax Notice & Full Menu Buttons */}
+              <div className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs leading-relaxed text-ink/65">
-                  A curated selection of house favorites. Seasonal specials
-                  available daily at both Cairo locations.
+                  {RESTAURANT_CONFIG.menuTaxNote} Prices synced with our
+                  official Cairo menu.
                 </p>
-                {RESTAURANT_CONFIG.fullMenuIsPlaceholder ? (
-                  <button
-                    type="button"
-                    onClick={handleFullMenuClick}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-sm bg-ink px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-parchment transition-all duration-300 hover:bg-terracotta"
+                <div className="flex flex-col gap-3 sm:flex-row sm:shrink-0">
+                  <a
+                    href={RESTAURANT_CONFIG.cheeseWheelMenuUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-ink/25 bg-transparent px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-ink transition-all duration-300 hover:border-terracotta hover:text-terracotta"
                   >
-                    <BookOpen className="h-3.5 w-3.5" />
-                    View Full Menu
-                  </button>
-                ) : (
+                    <FileText className="h-3.5 w-3.5" />
+                    Cheese Wheel PDF
+                  </a>
                   <a
                     href={RESTAURANT_CONFIG.fullMenuUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-sm bg-ink px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-parchment transition-all duration-300 hover:bg-terracotta"
+                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-ink px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-parchment transition-all duration-300 hover:bg-terracotta"
                   >
                     <BookOpen className="h-3.5 w-3.5" />
-                    View Full Menu
+                    Full Menu
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
-                )}
+                </div>
               </div>
-
-              {/* Graceful Placeholder Notice */}
-              <AnimatePresence>
-                {showMenuNotice && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    className="mt-5 rounded-sm border border-ink/15 bg-parchment-deep p-5 text-xs leading-relaxed text-ink/80"
-                  >
-                    <span className="font-semibold text-ink">
-                      Full digital menu PDF link is configurable:
-                    </span>{" "}
-                    set{" "}
-                    <code className="rounded bg-ink/10 px-1.5 py-0.5 font-mono text-[11px]">
-                      fullMenuUrl
-                    </code>{" "}
-                    and{" "}
-                    <code className="rounded bg-ink/10 px-1.5 py-0.5 font-mono text-[11px]">
-                      fullMenuIsPlaceholder: false
-                    </code>{" "}
-                    in{" "}
-                    <code className="rounded bg-ink/10 px-1.5 py-0.5 font-mono text-[11px]">
-                      src/config/restaurant.ts
-                    </code>
-                    .
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </div>
           </motion.div>
         </AnimatePresence>

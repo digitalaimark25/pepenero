@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Lock, Phone } from "lucide-react";
+import { Lock, Mail, Phone } from "lucide-react";
 import { BRAND_MEDIA } from "@/config/media";
 import { BRANCHES, RESTAURANT_CONFIG } from "@/config/restaurant";
 
@@ -22,12 +22,29 @@ function InstagramIcon({ className }: { className?: string }) {
   );
 }
 
+function FacebookIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    </svg>
+  );
+}
+
 export function Footer() {
   return (
     <footer className="border-t border-warm bg-espresso text-parchment">
       <div className="mx-auto max-w-7xl px-5 pb-12 pt-16 sm:px-8 md:pt-20 lg:px-12">
         <div className="grid gap-10 md:gap-12 lg:grid-cols-12">
-          {/* Brand Column */}
+          {/* Brand & Official Social Column */}
           <div className="lg:col-span-4">
             <Link
               href="/"
@@ -46,15 +63,33 @@ export function Footer() {
               wood-fired pizza, weekend salad bar, and our signature tableside
               Cheese Wheel.
             </p>
-            <a
-              href={RESTAURANT_CONFIG.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-2.5 text-xs font-medium tracking-[0.16em] text-gold transition-colors hover:text-gold-soft"
-            >
-              <InstagramIcon className="h-4 w-4" />
-              <span>{RESTAURANT_CONFIG.instagramHandle}</span>
-            </a>
+            <div className="mt-6 flex flex-col gap-2.5 text-xs font-medium tracking-[0.14em]">
+              <a
+                href={RESTAURANT_CONFIG.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-fit items-center gap-2.5 text-gold transition-colors hover:text-gold-soft"
+              >
+                <InstagramIcon className="h-4 w-4 shrink-0" />
+                <span>{RESTAURANT_CONFIG.instagramHandle}</span>
+              </a>
+              <a
+                href={RESTAURANT_CONFIG.facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-fit items-center gap-2.5 text-gold transition-colors hover:text-gold-soft"
+              >
+                <FacebookIcon className="h-4 w-4 shrink-0" />
+                <span>{RESTAURANT_CONFIG.facebookHandle}</span>
+              </a>
+              <a
+                href={RESTAURANT_CONFIG.emailUrl}
+                className="inline-flex w-fit items-center gap-2.5 text-muted transition-colors hover:text-gold"
+              >
+                <Mail className="h-4 w-4 shrink-0 text-gold/80" />
+                <span>{RESTAURANT_CONFIG.email}</span>
+              </a>
+            </div>
           </div>
 
           {/* Branch Addresses */}
@@ -100,7 +135,7 @@ export function Footer() {
                   href="/#signatures"
                   className="transition-colors hover:text-parchment"
                 >
-                  Signatures
+                  Menu
                 </Link>
               </li>
               <li>
