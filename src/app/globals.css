@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Brand Palette — Refined Roman-inspired Modern Trattoria */
+  --color-espresso: #0e0d0c;
+  --color-surface: #181614;
+  --color-surface-elevated: #211e1b;
+  --color-parchment: #f4efe6;
+  --color-parchment-deep: #eae2d3;
+  --color-gold: #c6a265;
+  --color-gold-soft: #d4b680;
+  --color-terracotta: #9e3b2b;
+  --color-muted: #a89f91;
+  --color-ink: #161412;
+
+  /* Semantic Aliases */
+  --color-background: #0e0d0c;
+  --color-foreground: #f4efe6;
+
+  /* Typography */
+  --font-serif: var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+:root {
+  --border-warm: rgba(198, 162, 101, 0.16);
+  --border-warm-strong: rgba(198, 162, 101, 0.34);
+  --border-dark: rgba(22, 20, 18, 0.14);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #0e0d0c;
+  color: #f4efe6;
+}
+
+body {
+  background-color: #0e0d0c;
+  color: #f4efe6;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Warm subtle hairline borders */
+.border-warm {
+  border-color: var(--border-warm);
+}
+
+.border-warm-strong {
+  border-color: var(--border-warm-strong);
+}
+
+/* Subtle editorial paper grain overlay — very delicate so dark canvas feels tactile */
+.grain-overlay {
+  background-image: radial-gradient(
+      rgba(244, 239, 230, 0.04) 1px,
+      transparent 0
+    ),
+    radial-gradient(rgba(198, 162, 101, 0.035) 1px, transparent 0);
+  background-size: 32px 32px;
+  background-position: 0 0, 16px 16px;
+}
+
+/* Custom subtle gold selection */
+::selection {
+  background-color: rgba(198, 162, 101, 0.32);
+  color: #f4efe6;
+}
+
+/* Refined scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0e0d0c;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(198, 162, 101, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(198, 162, 101, 0.5);
+}
+
+/* Focus visibility for accessibility */
+:focus-visible {
+  outline: 2px solid #c6a265;
+  outline-offset: 3px;
+}

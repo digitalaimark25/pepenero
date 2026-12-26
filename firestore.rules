@@ -1,0 +1,501 @@
+rules_version = '2';
+
+// =============================================================================
+// Pepenero Ristorante Italiano — Cloud Firestore Security Rules
+// =============================================================================
+//
+// HOW TO DEPLOY THESE RULES (Firebase Console — step by step):
+//   1. Open https://console.firebase.google.com/ and select your Pepenero project.
+//   2. In the left sidebar, go to Build -> Firestore Database.
+//   3. Click the "Rules" tab at the top of the Firestore Database view.
+//   4. Select all existing text in the editor and replace it with the entire
+//      contents of this file (`firestore.rules`).
+//   5. Click "Publish" to activate the rules immediately.
+//   6. (Optional) Verify with the "Rules Playground" simulator in the same tab:
+//        - Unauthenticated GET  /branchSettings/korba           -> Allow
+//        - Unauthenticated GET  /slotControls/korba_2026-12-26  -> Allow
+//        - Unauthenticated GET  /reservations/test              -> Deny
+//        - Unauthenticated LIST /reservations                   -> Deny
+//        - Unauthenticated GET  /staffUsers/owner@pepenero.eg   -> Deny
+//
+// CLI alternative (if you later configure firebase.json):
+//   firebase deploy --only firestore:rules
+//
+// =============================================================================
+// IMPORTANT SECURITY NOTES (PROTOTYPE — REVIEW BEFORE PRODUCTION):
+//   - Disable public Email/Password self-registration in Firebase Auth so
+//     untrusted users cannot create accounts. Add staff accounts manually in
+//     Firebase Console -> Authentication -> Users, and create matching profile
+//     docs in `staffUsers/{email}` (lowercase email as doc ID).
+//   - Because public guest bookings run directly from the browser via
+//     `runTransaction()`, `slotControls` allows public increment-only edits to
+//     `bookedBySlot` (one slot key per request). For strict server-side
+//     enforcement of remaining capacity, consider moving `createReservation()`
+//     to a server route / Cloud Function using the Firebase Admin SDK.
+// =============================================================================
+//
+// Assumed Data Model
+// =============================================================================
+//
+// Collection: branchSettings
+// Document ID: 'korba' | 'new_cairo'
+// Fields (all optional; missing fields fall back to app defaults):
+//   - defaultSlotCapacity: int (1..200)
+//   - openingTime: string (HH:mm, 24-hour)
+//   - lastSeatingTime: string (HH:mm, 24-hour)
+//   - slotIntervalMinutes: int (5..120)
+//   - largeGroupThreshold: int (1..100)
+//   - isAcceptingBookings: bool
+//
+// Collection: slotControls
+// Document ID: '{branchId}_{YYYY-MM-DD}' (e.g., 'korba_2026-12-26')
+// Fields:
+//   - bookedBySlot: map<string, int> (required on public create; <= 48 keys)
+//   - blockedSlots: list<string> (must be [] on public create; <= 48 entries)
+//   - customCapacity: int (0..200) | null (must be null on public create)
+//   - isClosedAllDay: bool (must be false on public create)
+//
+// Collection: reservations
+// Document ID: Auto-generated ID, or deterministic 'pep_demo_*' ID for staff demo seeds (must equal `id` field)
+// Fields:
+//   - id: string (required, immutable, equals docId)
+//   - bookingCode: string (required, immutable, 'PEP-KRB-####' or 'PEP-NC-####')
+//   - branchId: string (required, 'korba' | 'new_cairo')
+//   - date: string (required, YYYY-MM-DD)
+//   - timeSlot: string (required, HH:mm 24-hour)
+//   - guests: int (required, 1..30 for public web; 1..100 for staff)
+//   - seatingZone: string (required, 'Indoor' | 'Outdoor Terrace' | 'No Preference')
+//   - customerName: string (required, 2..120 chars)
+//   - customerPhone: string (required, 8..20 chars for web/phone; 0..20 for walk_in)
+//   - occasion: string (required, 'None' | 'Birthday' | 'Anniversary' | 'Business' | 'Cheese Wheel Experience')
+//   - notes: string (required, 0..500 chars)
+//   - status: string (required, 'pending' on public create; 6 valid statuses for staff)
+//   - source: string (required, immutable, 'web' on public create; 'web' | 'phone' | 'walk_in' for staff)
+//   - createdAt: timestamp (required, immutable, must equal request.time on create)
+//   - updatedAt: timestamp (optional, set by staff on update, must equal request.time)
+//   - isDemo: bool (optional, staff-only; strictly forbidden on public create)
+//
+// Collection: staffUsers
+// Document ID: Lowercase staff email address (e.g., 'owner@pepenero.eg')
+// Fields (managed exclusively via Firebase Console / Admin SDK):
+//   - role: string ('owner' | 'host')
+//   - branchAccess: string ('all' | 'korba' | 'new_cairo')
+//   - displayName: string
+//
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Helper Functions
+    // =========================================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Verified staff authority derived strictly from trusted Auth token claims,
+    // known Pepenero staff bootstrap accounts, or a Console-managed staffUsers doc.
+    // Client-supplied request.resource.data is NEVER trusted for authorization.
+    function isStaff() {
+      return isAuthenticated() && (
+        ('role' in request.auth.token && request.auth.token.role in ['owner', 'host']) ||
+        ('email' in request.auth.token &&
+          request.auth.token.email is string &&
+          (
+            request.auth.token.email.lower() in [
+              'owner@pepenero.eg',
+              'korba@pepenero.eg',
+              'newcairo@pepenero.eg'
+            ] ||
+            exists(/databases/$(database)/documents/staffUsers/$(request.auth.token.email.lower()))
+          )
+        )
+      );
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidBranchId(branchId) {
+      return branchId in ['korba', 'new_cairo'];
+    }
+
+    // Format-only check for YYYY-MM-DD (Cairo local date string)
+    function isValidDateKey(dateStr) {
+      return dateStr is string && dateStr.matches("^\\d{4}-\\d{2}-\\d{2}$");
+    }
+
+    // Format check for 24-hour HH:mm (00:00 - 23:59)
+    function isValidTimeSlot(timeStr) {
+      return timeStr is string && timeStr.matches("^([01]\\d|2[0-3]):[0-5]\\d$");
+    }
+
+    function isValidSlotControlId(docId) {
+      return docId.matches("^(korba|new_cairo)_\\d{4}-\\d{2}-\\d{2}$");
+    }
+
+    function isValidBookingCode(code, branchId) {
+      return code is string && (
+        (branchId == 'korba' && code.matches("^PEP-KRB-\\d{4}$")) ||
+        (branchId == 'new_cairo' && code.matches("^PEP-NC-\\d{4}$"))
+      );
+    }
+
+    function isValidSeatingZone(zone) {
+      return zone in ['Indoor', 'Outdoor Terrace', 'No Preference'];
+    }
+
+    function isValidOccasion(occasion) {
+      return occasion in [
+        'None',
+        'Birthday',
+        'Anniversary',
+        'Business',
+        'Cheese Wheel Experience'
+      ];
+    }
+
+    function isValidStatus(status) {
+      return status in [
+        'pending',
+        'confirmed',
+        'seated',
+        'completed',
+        'no_show',
+        'cancelled'
+      ];
+    }
+
+    function isValidSource(source) {
+      return source in ['web', 'phone', 'walk_in'];
+    }
+
+    function isValidPhone(phone) {
+      return phone is string &&
+        phone.size() >= 8 &&
+        phone.size() <= 20 &&
+        phone.matches("^\\+?[0-9\\s\\-()]{8,20}$");
+    }
+
+    // =========================================================================
+    // Domain Validators
+    // =========================================================================
+
+    function isValidBranchSettings(data) {
+      return hasOnlyAllowedFields([
+          'defaultSlotCapacity',
+          'openingTime',
+          'lastSeatingTime',
+          'slotIntervalMinutes',
+          'largeGroupThreshold',
+          'isAcceptingBookings'
+        ]) &&
+        (!('defaultSlotCapacity' in data) ||
+          (data.defaultSlotCapacity is int &&
+           data.defaultSlotCapacity >= 1 &&
+           data.defaultSlotCapacity <= 200)) &&
+        (!('openingTime' in data) || isValidTimeSlot(data.openingTime)) &&
+        (!('lastSeatingTime' in data) || isValidTimeSlot(data.lastSeatingTime)) &&
+        (!('slotIntervalMinutes' in data) ||
+          (data.slotIntervalMinutes is int &&
+           data.slotIntervalMinutes >= 5 &&
+           data.slotIntervalMinutes <= 120)) &&
+        (!('largeGroupThreshold' in data) ||
+          (data.largeGroupThreshold is int &&
+           data.largeGroupThreshold >= 1 &&
+           data.largeGroupThreshold <= 100)) &&
+        (!('isAcceptingBookings' in data) || data.isAcceptingBookings is bool);
+    }
+
+    function isValidStaffSlotControl(data) {
+      return data.keys().size() >= 1 &&
+        hasOnlyAllowedFields([
+          'bookedBySlot',
+          'blockedSlots',
+          'customCapacity',
+          'isClosedAllDay'
+        ]) &&
+        (!('bookedBySlot' in data) ||
+          (data.bookedBySlot is map && data.bookedBySlot.size() <= 48)) &&
+        (!('blockedSlots' in data) ||
+          (data.blockedSlots is list && data.blockedSlots.size() <= 48)) &&
+        (!('customCapacity' in data) ||
+          data.customCapacity == null ||
+          (data.customCapacity is int &&
+           data.customCapacity >= 0 &&
+           data.customCapacity <= 200)) &&
+        (!('isClosedAllDay' in data) || data.isClosedAllDay is bool);
+    }
+
+    // Public create for slotControls when a customer makes the first booking of a day.
+    // Must match src/lib/reservations.ts transaction.set(..., { bookedBySlot, blockedSlots, customCapacity, isClosedAllDay }, { merge: true }).
+    function isValidPublicSlotControlCreate(docId, data) {
+      return isValidSlotControlId(docId) &&
+        hasRequiredFields([
+          'bookedBySlot',
+          'blockedSlots',
+          'customCapacity',
+          'isClosedAllDay'
+        ]) &&
+        hasOnlyAllowedFields([
+          'bookedBySlot',
+          'blockedSlots',
+          'customCapacity',
+          'isClosedAllDay'
+        ]) &&
+        data.bookedBySlot is map &&
+        data.bookedBySlot.size() == 1 &&
+        isValidTimeSlot(data.bookedBySlot.keys()[0]) &&
+        data.bookedBySlot.values()[0] is int &&
+        data.bookedBySlot.values()[0] >= 1 &&
+        data.bookedBySlot.values()[0] <= 30 &&
+        data.blockedSlots is list &&
+        data.blockedSlots.size() == 0 &&
+        data.customCapacity == null &&
+        data.isClosedAllDay == false;
+    }
+
+    // Ensures a field controlled by staff cannot be altered by public clients.
+    // Handles both full docs (field unchanged) and partial docs created by
+    // staff via FloorControlsTab (absent field initialized only to safe default).
+    function isSlotControlFieldUnchangedOrDefault(field, defaultValue) {
+      return (field in resource.data &&
+          request.resource.data[field] == resource.data[field]) ||
+        (!(field in resource.data) &&
+          (!(field in request.resource.data) ||
+           request.resource.data[field] == defaultValue));
+    }
+
+    function isValidBookedBySlotDiff(newBooked, oldBooked) {
+      let bookedDiff = newBooked.diff(oldBooked);
+      return bookedDiff.removedKeys().size() == 0 &&
+        (bookedDiff.addedKeys().size() + bookedDiff.changedKeys().size()) == 1;
+    }
+
+    // Public update for slotControls when a customer books on an existing day doc.
+    // Guarantees ONLY `bookedBySlot` is meaningfully updated (single slot added/updated,
+    // no keys removed), while blockedSlots, customCapacity, and isClosedAllDay remain locked.
+    function isValidPublicSlotControlUpdate(docId) {
+      let oldBooked = ('bookedBySlot' in resource.data && resource.data.bookedBySlot is map)
+        ? resource.data.bookedBySlot
+        : {};
+
+      return isValidSlotControlId(docId) &&
+        // Reject public writes if staff closed the branch for this date
+        (!('isClosedAllDay' in resource.data) || resource.data.isClosedAllDay == false) &&
+        // Only bookedBySlot may change on full documents; absent staff-only keys
+        // may only be set to their exact neutral defaults during merge writes.
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bookedBySlot']) ||
+          (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'bookedBySlot',
+              'blockedSlots',
+              'customCapacity',
+              'isClosedAllDay'
+            ]) &&
+            isSlotControlFieldUnchangedOrDefault('blockedSlots', []) &&
+            isSlotControlFieldUnchangedOrDefault('customCapacity', null) &&
+            isSlotControlFieldUnchangedOrDefault('isClosedAllDay', false)
+          )
+        ) &&
+        ('bookedBySlot' in request.resource.data) &&
+        request.resource.data.bookedBySlot is map &&
+        request.resource.data.bookedBySlot.size() <= 48 &&
+        isValidBookedBySlotDiff(request.resource.data.bookedBySlot, oldBooked);
+    }
+
+    // Shared field validator for public web reservations created by customers.
+    function isValidPublicReservation(docId, data) {
+      return hasRequiredFields([
+          'id',
+          'bookingCode',
+          'branchId',
+          'date',
+          'timeSlot',
+          'guests',
+          'seatingZone',
+          'customerName',
+          'customerPhone',
+          'occasion',
+          'notes',
+          'status',
+          'source',
+          'createdAt'
+        ]) &&
+        hasOnlyAllowedFields([
+          'id',
+          'bookingCode',
+          'branchId',
+          'date',
+          'timeSlot',
+          'guests',
+          'seatingZone',
+          'customerName',
+          'customerPhone',
+          'occasion',
+          'notes',
+          'status',
+          'source',
+          'createdAt'
+        ]) &&
+        data.id is string &&
+        data.id == docId &&
+        isValidBranchId(data.branchId) &&
+        isValidBookingCode(data.bookingCode, data.branchId) &&
+        isValidDateKey(data.date) &&
+        isValidTimeSlot(data.timeSlot) &&
+        data.guests is int &&
+        data.guests >= 1 &&
+        data.guests <= 30 &&
+        isValidSeatingZone(data.seatingZone) &&
+        data.customerName is string &&
+        data.customerName.size() >= 2 &&
+        data.customerName.size() <= 120 &&
+        isValidPhone(data.customerPhone) &&
+        isValidOccasion(data.occasion) &&
+        data.notes is string &&
+        data.notes.size() <= 500 &&
+        data.status == 'pending' &&
+        data.source == 'web' &&
+        data.createdAt == request.time;
+    }
+
+    // Validator for staff reservation creates and updates (supports walk-ins without
+    // phone, manual overbooked/large parties up to 100 guests, status updates
+    // setting `updatedAt: serverTimestamp()`, and optional `isDemo: bool` for demo seeds).
+    function isValidStaffReservation(docId, data) {
+      return hasRequiredFields([
+          'id',
+          'bookingCode',
+          'branchId',
+          'date',
+          'timeSlot',
+          'guests',
+          'seatingZone',
+          'customerName',
+          'customerPhone',
+          'occasion',
+          'notes',
+          'status',
+          'source',
+          'createdAt'
+        ]) &&
+        hasOnlyAllowedFields([
+          'id',
+          'bookingCode',
+          'branchId',
+          'date',
+          'timeSlot',
+          'guests',
+          'seatingZone',
+          'customerName',
+          'customerPhone',
+          'occasion',
+          'notes',
+          'status',
+          'source',
+          'createdAt',
+          'updatedAt',
+          'isDemo'
+        ]) &&
+        data.id is string &&
+        data.id == docId &&
+        isValidBranchId(data.branchId) &&
+        isValidBookingCode(data.bookingCode, data.branchId) &&
+        isValidDateKey(data.date) &&
+        isValidTimeSlot(data.timeSlot) &&
+        data.guests is int &&
+        data.guests >= 1 &&
+        data.guests <= 100 &&
+        isValidSeatingZone(data.seatingZone) &&
+        data.customerName is string &&
+        data.customerName.size() >= 2 &&
+        data.customerName.size() <= 120 &&
+        data.customerPhone is string &&
+        data.customerPhone.size() <= 20 &&
+        (data.source == 'walk_in' || isValidPhone(data.customerPhone)) &&
+        isValidOccasion(data.occasion) &&
+        data.notes is string &&
+        data.notes.size() <= 500 &&
+        isValidStatus(data.status) &&
+        isValidSource(data.source) &&
+        data.createdAt is timestamp &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp) &&
+        (!('isDemo' in data) || data.isDemo is bool);
+    }
+
+    // =========================================================================
+    // Collection Rules
+    // =========================================================================
+
+    // 1. Branch configuration (publicly readable non-PII settings; staff write)
+    match /branchSettings/{docId} {
+      allow read: if true;
+      allow create, update: if isStaff() &&
+        isValidBranchId(docId) &&
+        isValidBranchSettings(request.resource.data);
+      allow delete: if isStaff();
+    }
+
+    // 2. Aggregated slot availability & floor controls (public read, zero PII)
+    match /slotControls/{docId} {
+      allow read: if true;
+
+      allow create: if (isStaff() &&
+          isValidSlotControlId(docId) &&
+          isValidStaffSlotControl(request.resource.data)) ||
+        isValidPublicSlotControlCreate(docId, request.resource.data);
+
+      allow update: if (isStaff() &&
+          isValidSlotControlId(docId) &&
+          isValidStaffSlotControl(request.resource.data)) ||
+        isValidPublicSlotControlUpdate(docId);
+
+      allow delete: if isStaff();
+    }
+
+    // 3. Individual guest reservations (contains customer PII — strictly staff-only read/update/delete)
+    match /reservations/{docId} {
+      allow read: if isStaff();
+
+      allow create: if isValidPublicReservation(docId, request.resource.data) ||
+        (isStaff() &&
+          isValidStaffReservation(docId, request.resource.data) &&
+          request.resource.data.createdAt == request.time &&
+          !('updatedAt' in request.resource.data));
+
+      allow update: if isStaff() &&
+        isValidStaffReservation(docId, request.resource.data) &&
+        areImmutableFieldsUnchanged(['id', 'bookingCode', 'createdAt', 'source']) &&
+        (!('updatedAt' in request.resource.data) ||
+          request.resource.data.updatedAt == request.time ||
+          ('updatedAt' in resource.data &&
+           request.resource.data.updatedAt == resource.data.updatedAt));
+
+      allow delete: if isStaff();
+    }
+
+    // 4. Staff directory & roles (staff-only read; all client writes denied)
+    match /staffUsers/{docId} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+
+    // 5. Default deny catch-all for every other collection and subcollection
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
