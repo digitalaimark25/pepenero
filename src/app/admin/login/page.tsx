@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AdminPortalClient } from "@/components/admin/AdminPortalClient";
 
 export const metadata: Metadata = {
-  title: "Staff Login | Pepenero Ristorante Italiano",
+  title: "Staff Login",
   robots: {
     index: false,
     follow: false,

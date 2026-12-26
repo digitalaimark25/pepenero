@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -319,13 +318,12 @@ export function AdminDashboard({ profile, onSignedOut }: AdminDashboardProps) {
       <header className="sticky top-0 z-40 border-b border-warm bg-espresso/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
-            <Link href="/" aria-label="Pepenero Home" className="shrink-0">
-              <Image
+            <Link href="/" aria-label="Pepenero Home" className="shrink-0 py-0.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
                 src={BRAND_MEDIA.logoLight}
-                alt="Pepenero"
-                width={132}
-                height={45}
-                className="h-8 w-auto"
+                alt="Pepenero Ristorante Italiano"
+                className="h-8 w-auto object-contain md:h-9"
               />
             </Link>
             <div className="hidden h-6 w-px bg-warm sm:block" />
@@ -606,7 +604,7 @@ export function AdminDashboard({ profile, onSignedOut }: AdminDashboardProps) {
             </div>
 
             {/* Status Filter Chips */}
-            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+            <div className="flex gap-2 overflow-x-auto pb-1">
               {STATUS_CHIPS.map((chip) => {
                 const active = statusFilter === chip.value;
                 return (
@@ -672,7 +670,7 @@ export function AdminDashboard({ profile, onSignedOut }: AdminDashboardProps) {
                   return (
                     <article
                       key={res.id}
-                      className={`flex flex-col gap-4 rounded-sm border bg-surface p-4 transition-colors sm:p-5 lg:flex-row lg:items-center lg:justify-between ${
+                      className={`flex flex-col gap-5 rounded-sm border bg-surface p-5 transition-colors sm:p-6 lg:flex-row lg:items-center lg:justify-between ${
                         res.status === "pending"
                           ? "border-amber-400/40"
                           : res.status === "seated"

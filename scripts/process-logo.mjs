@@ -24,8 +24,8 @@ fs.mkdirSync(outDir, { recursive: true });
 const WHITE_CUTOFF = 242; // >= this luminance => fully transparent (alpha 0)
 const DARK_CUTOFF = 55;   // <= this luminance => fully opaque (alpha 255)
 
-const DARK_INK = { r: 22, g: 20, b: 18 };      // Rich deep charcoal/black (#161412)
-const LIGHT_INK = { r: 245, g: 240, b: 230 };  // Warm parchment cream (#F5F0E6)
+const DARK_INK = { r: 22, g: 20, b: 18 };      // Pure charcoal/black (#161412)
+const LIGHT_INK = { r: 244, g: 239, b: 230 };  // Warm parchment cream (#F4EFE6)
 
 function computeAlpha(r, g, b, srcAlpha) {
   if (srcAlpha === 0) return 0;

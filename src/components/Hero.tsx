@@ -10,11 +10,11 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-espresso px-5 pb-16 pt-28 sm:px-8"
+      className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-espresso px-5 pb-20 pt-28 sm:px-8 md:pt-36 lg:px-12"
     >
       {/* Atmospheric Full-Bleed Background */}
       <motion.div
-        initial={{ scale: 1.07 }}
+        initial={{ scale: 1.06 }}
         animate={{ scale: 1 }}
         transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1] }}
         className="pointer-events-none absolute inset-0"
@@ -40,34 +40,32 @@ export function Hero() {
       />
 
       {/* Centered Editorial Composition */}
-      <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center text-center">
+      <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center text-center">
         {/* Eyebrow Origin */}
         <motion.p
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-7 text-[11px] font-medium uppercase tracking-[0.34em] text-gold sm:text-xs"
+          className="mb-5 text-[11px] font-medium uppercase tracking-[0.34em] text-gold sm:text-xs"
         >
           Cairo · Korba &amp; New Cairo
         </motion.p>
 
-        {/* Centered Brand Wordmark */}
+        {/* Centered Transparent PNG Brand Logo */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-[310px] sm:max-w-[460px] md:max-w-[540px]"
+          className="flex w-full justify-center"
         >
           <h1 className="sr-only">
             Pepenero Ristorante Italiano — Authentic Italian Dining in Cairo
           </h1>
-          <Image
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src={BRAND_MEDIA.logoLight}
             alt="Pepenero Ristorante Italiano"
-            width={832}
-            height={285}
-            priority
-            className="mx-auto h-auto w-full drop-shadow-[0_12px_36px_rgba(0,0,0,0.65)]"
+            className="mx-auto h-16 w-auto max-w-full object-contain drop-shadow-[0_12px_36px_rgba(0,0,0,0.65)] sm:h-20 md:h-24"
           />
         </motion.div>
 
@@ -89,7 +87,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-2xl font-serif text-xl font-normal italic leading-relaxed tracking-[0.015em] text-parchment/92 sm:text-2xl md:text-[1.72rem]"
+          className="mb-5 max-w-2xl font-serif text-xl font-normal italic leading-[1.45] tracking-[0.015em] text-parchment/95 sm:text-2xl md:text-[1.72rem]"
         >
           {RESTAURANT_CONFIG.tagline}
         </motion.p>
@@ -99,7 +97,7 @@ export function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.7, delay: 0.65 }}
-          className="mt-5 text-[11px] uppercase tracking-[0.26em] text-muted sm:text-xs"
+          className="text-[11px] uppercase leading-relaxed tracking-[0.26em] text-muted sm:text-xs"
         >
           Open Daily · 12:00 PM – 12:00 AM
         </motion.p>
@@ -113,36 +111,36 @@ export function Hero() {
         >
           <a
             href="#reserve"
-            className="inline-flex w-full items-center justify-center rounded-sm bg-gold px-9 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-espresso shadow-[0_10px_28px_rgba(198,162,101,0.22)] transition-all duration-300 hover:bg-gold-soft hover:shadow-[0_14px_34px_rgba(198,162,101,0.3)] active:scale-[0.98] sm:w-auto"
+            className="inline-flex w-full items-center justify-center whitespace-nowrap rounded-sm bg-gold px-9 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-espresso shadow-[0_10px_28px_rgba(198,162,101,0.22)] transition-all duration-300 hover:bg-gold-soft hover:shadow-[0_14px_34px_rgba(198,162,101,0.3)] active:scale-[0.98] sm:w-auto"
           >
             Reserve a Table
           </a>
           <a
             href="#branches"
-            className="inline-flex w-full items-center justify-center rounded-sm border border-parchment/30 bg-espresso/30 px-9 py-3.5 text-xs font-medium uppercase tracking-[0.2em] text-parchment backdrop-blur-sm transition-all duration-300 hover:border-gold hover:bg-gold/10 hover:text-gold sm:w-auto"
+            className="inline-flex w-full items-center justify-center whitespace-nowrap rounded-sm border border-parchment/30 bg-espresso/30 px-9 py-3.5 text-xs font-medium uppercase tracking-[0.2em] text-parchment backdrop-blur-sm transition-all duration-300 hover:border-gold hover:bg-gold/10 hover:text-gold sm:w-auto"
           >
             Explore Branches
           </a>
         </motion.div>
-      </div>
 
-      {/* Subtle Scroll Cue */}
-      <motion.a
-        href="#experience"
-        aria-label="Scroll to signature experiences"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.1, duration: 0.8 }}
-        className="absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-muted transition-colors hover:text-gold"
-      >
-        <span className="hidden sm:inline">Discover</span>
-        <motion.span
-          animate={{ y: [0, 5, 0] }}
-          transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+        {/* Normal-flow Scroll Cue (never collides with CTAs on short screens) */}
+        <motion.a
+          href="#experience"
+          aria-label="Scroll to signature experiences"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.1, duration: 0.8 }}
+          className="mt-14 inline-flex flex-col items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-muted transition-colors hover:text-gold"
         >
-          <ArrowDown className="h-4 w-4 text-gold/80" />
-        </motion.span>
-      </motion.a>
+          <span>Discover</span>
+          <motion.span
+            animate={{ y: [0, 5, 0] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <ArrowDown className="h-4 w-4 text-gold/80" />
+          </motion.span>
+        </motion.a>
+      </div>
     </section>
   );
 }

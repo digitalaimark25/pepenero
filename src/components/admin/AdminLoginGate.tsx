@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { BRAND_MEDIA } from "@/config/media";
@@ -47,18 +46,16 @@ export function AdminLoginGate({ onSuccess }: AdminLoginGateProps) {
   };
 
   return (
-    <main className="grain-overlay flex min-h-screen flex-col items-center justify-center bg-espresso px-5 py-14 text-parchment">
+    <main className="grain-overlay flex min-h-screen flex-col items-center justify-center bg-espresso px-5 py-16 text-parchment sm:px-8">
       <div className="w-full max-w-md overflow-hidden rounded-sm border border-warm-strong bg-surface shadow-[0_32px_90px_rgba(0,0,0,0.6)]">
         {/* Header */}
-        <div className="border-b border-warm bg-surface-elevated/60 px-7 py-8 text-center sm:px-9">
+        <div className="border-b border-warm bg-surface-elevated/60 p-6 text-center sm:p-8">
           <Link href="/" aria-label="Pepenero Home" className="inline-block">
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               src={BRAND_MEDIA.logoLight}
               alt="Pepenero Ristorante Italiano"
-              width={190}
-              height={65}
-              priority
-              className="mx-auto h-11 w-auto"
+              className="mx-auto h-10 w-auto object-contain md:h-12"
             />
           </Link>
           <div className="mx-auto mt-6 flex h-10 w-10 items-center justify-center rounded-full border border-gold/35 bg-gold/10 text-gold">
@@ -67,13 +64,13 @@ export function AdminLoginGate({ onSuccess }: AdminLoginGateProps) {
           <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.3em] text-gold">
             Host Stand &amp; Management
           </p>
-          <h1 className="mt-1.5 font-serif text-3xl font-medium text-parchment">
+          <h1 className="mt-2 font-serif text-3xl font-medium leading-tight text-parchment">
             Staff Portal Sign In
           </h1>
         </div>
 
         {/* Form Body */}
-        <div className="px-7 py-7 sm:px-9 sm:py-8">
+        <div className="p-6 sm:p-8">
           {!isFirebaseConfigured && (
             <div className="mb-5 flex items-start gap-2.5 rounded-sm border border-gold/30 bg-surface-elevated px-4 py-3 text-xs leading-relaxed text-parchment/85">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-gold" />

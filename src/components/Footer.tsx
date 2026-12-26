@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Lock, Phone } from "lucide-react";
 import { BRAND_MEDIA } from "@/config/media";
@@ -26,24 +25,23 @@ function InstagramIcon({ className }: { className?: string }) {
 export function Footer() {
   return (
     <footer className="border-t border-warm bg-espresso text-parchment">
-      <div className="mx-auto max-w-7xl px-5 pb-10 pt-16 sm:px-8 lg:px-12 lg:pt-20">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
+      <div className="mx-auto max-w-7xl px-5 pb-12 pt-16 sm:px-8 md:pt-20 lg:px-12">
+        <div className="grid gap-10 md:gap-12 lg:grid-cols-12">
           {/* Brand Column */}
           <div className="lg:col-span-4">
             <Link
-              href="#top"
+              href="/"
               aria-label="Pepenero Ristorante Italiano — Back to top"
               className="inline-block"
             >
-              <Image
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
                 src={BRAND_MEDIA.logoLight}
                 alt="Pepenero Ristorante Italiano"
-                width={200}
-                height={68}
-                className="h-12 w-auto"
+                className="h-10 w-auto object-contain md:h-12"
               />
             </Link>
-            <p className="mt-5 max-w-xs text-xs leading-relaxed text-muted">
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted">
               Authentic Italian craft in the heart of Cairo — handmade pasta,
               wood-fired pizza, weekend salad bar, and our signature tableside
               Cheese Wheel.
@@ -60,19 +58,21 @@ export function Footer() {
           </div>
 
           {/* Branch Addresses */}
-          <div className="grid gap-10 sm:grid-cols-2 lg:col-span-6">
+          <div className="grid gap-8 sm:grid-cols-2 lg:col-span-6">
             {BRANCHES.map((branch) => (
-              <div key={branch.id}>
+              <div key={branch.id} className="space-y-2.5">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-gold">
                   {branch.name} — {branch.district}
                 </p>
-                <p className="mt-3 text-sm leading-relaxed text-parchment/85">
+                <p className="text-sm leading-relaxed text-parchment/85">
                   {branch.address}
                 </p>
-                <p className="mt-1.5 text-xs text-muted">{branch.hours}</p>
+                <p className="text-xs leading-relaxed text-muted">
+                  {branch.hours}
+                </p>
                 <a
                   href={branch.phoneHref}
-                  className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-parchment/90 transition-colors hover:text-gold"
+                  className="inline-flex items-center gap-2 pt-1 text-xs font-medium text-parchment/90 transition-colors hover:text-gold"
                 >
                   <Phone className="h-3.5 w-3.5 text-gold/80" />
                   <span>{branch.phone}</span>
@@ -83,10 +83,10 @@ export function Footer() {
 
           {/* Quick Navigation */}
           <div className="lg:col-span-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-gold">
+            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.26em] text-gold">
               Explore
             </p>
-            <ul className="mt-3 space-y-2.5 text-xs uppercase tracking-[0.18em] text-muted">
+            <ul className="space-y-3 text-xs uppercase tracking-[0.18em] text-muted">
               <li>
                 <Link
                   href="/#experience"
@@ -124,16 +124,16 @@ export function Footer() {
         </div>
 
         {/* Bottom Copyright & Quiet Staff Portal Link */}
-        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-warm pt-7 text-[11px] text-muted sm:flex-row">
+        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-warm pt-8 text-xs text-muted sm:flex-row">
           <p>
             © 2026 {RESTAURANT_CONFIG.name} {RESTAURANT_CONFIG.subtitle}. All
             rights reserved.
           </p>
           <Link
             href="/admin"
-            className="inline-flex items-center gap-1.5 tracking-[0.16em] text-muted/75 transition-colors hover:text-gold"
+            className="inline-flex items-center gap-1.5 tracking-[0.16em] text-muted/80 transition-colors hover:text-gold"
           >
-            <Lock className="h-3 w-3" />
+            <Lock className="h-3.5 w-3.5" />
             <span>Staff Login</span>
           </Link>
         </div>

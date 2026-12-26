@@ -27,16 +27,16 @@ export function MenuPreview() {
   return (
     <section
       id="signatures"
-      className="relative overflow-hidden bg-parchment py-24 text-ink sm:py-28 lg:py-32"
+      className="relative overflow-hidden bg-parchment py-20 text-ink md:py-28"
     >
       {/* Subtle Decorative Framing Lines */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-4 top-4 h-px bg-ink/10 sm:inset-x-8"
+        className="pointer-events-none absolute inset-x-5 top-4 h-px bg-ink/10 sm:inset-x-8"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-4 bottom-4 h-px bg-ink/10 sm:inset-x-8"
+        className="pointer-events-none absolute inset-x-5 bottom-4 h-px bg-ink/10 sm:inset-x-8"
       />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
@@ -48,31 +48,30 @@ export function MenuPreview() {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="flex flex-col items-center text-center"
         >
-          <Image
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src={BRAND_MEDIA.logoDark}
-            alt="Pepenero crest"
-            width={168}
-            height={58}
-            className="mb-5 h-9 w-auto opacity-90 sm:h-10"
+            alt="Pepenero Ristorante Italiano"
+            className="mb-6 h-10 w-auto object-contain sm:h-12"
           />
-          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-terracotta">
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.32em] text-terracotta">
             A Taste of Pepenero
           </p>
-          <h2 className="mt-3 font-serif text-4xl font-medium tracking-[0.02em] text-ink sm:text-5xl">
+          <h2 className="mb-5 font-serif text-4xl font-medium leading-[1.15] tracking-[0.02em] text-ink sm:text-5xl">
             Curated Menu Preview
           </h2>
-          <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink/70 sm:text-[0.95rem]">
+          <p className="max-w-xl text-sm leading-relaxed text-ink/75 sm:text-base">
             Timeless recipes from Rome, Milan, and Puglia—prepared fresh daily
             using imported Italian cheeses, San Marzano tomatoes, and slow-aged
             dough.
           </p>
         </motion.div>
 
-        {/* Category Tabs */}
+        {/* Category Tabs (clean spacing & underline aligned directly to each tab) */}
         <div
           role="tablist"
           aria-label="Menu categories"
-          className="mt-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-5 border-b border-ink/12 pb-3 sm:gap-x-10 sm:gap-y-3"
+          className="mt-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 border-b border-ink/12 pb-4 sm:gap-x-10"
         >
           {MENU_CATEGORIES.map((category) => {
             const isActive = category.id === activeId;
@@ -88,8 +87,8 @@ export function MenuPreview() {
                   setActiveId(category.id);
                   setShowMenuNotice(false);
                 }}
-                className={`relative cursor-pointer pb-2.5 text-xs font-semibold uppercase tracking-[0.2em] transition-colors duration-300 sm:pb-3 sm:text-[13px] sm:tracking-[0.22em] ${
-                  isActive ? "text-ink" : "text-ink/50 hover:text-ink/85"
+                className={`relative cursor-pointer px-1 pb-2.5 text-xs font-semibold uppercase tracking-[0.2em] transition-colors duration-300 sm:text-[13px] sm:tracking-[0.22em] ${
+                  isActive ? "text-ink" : "text-ink/55 hover:text-ink/90"
                 }`}
               >
                 {category.label}
@@ -97,7 +96,7 @@ export function MenuPreview() {
                   <motion.span
                     layoutId="menu-active-underline"
                     transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                    className="absolute inset-x-0 bottom-0 h-[2px] bg-terracotta sm:-bottom-[13px]"
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-terracotta"
                   />
                 )}
               </button>
@@ -116,11 +115,11 @@ export function MenuPreview() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-12 grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-14"
+            className="mt-12 grid gap-8 md:gap-10 lg:grid-cols-12 lg:items-start lg:gap-14"
           >
-            {/* Editorial Photograph Column */}
+            {/* Editorial Photograph Card (caption in normal flex flow below photo) */}
             <div className="lg:col-span-5">
-              <div className="border border-ink/12 bg-parchment-deep/70 p-3 shadow-[0_24px_60px_rgba(14,13,12,0.08)]">
+              <div className="overflow-hidden rounded-sm border border-ink/12 bg-parchment-deep/75 shadow-[0_24px_60px_rgba(14,13,12,0.08)]">
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-espresso sm:aspect-[5/4] lg:aspect-[4/5]">
                   <Image
                     src={activeCategory.image}
@@ -129,25 +128,21 @@ export function MenuPreview() {
                     sizes="(max-width: 1024px) 100vw, 40vw"
                     className="object-cover object-center"
                   />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 p-6 text-parchment">
-                    <p className="font-serif text-2xl italic tracking-[0.02em] sm:text-3xl">
-                      {activeCategory.italianHeading}
-                    </p>
-                  </div>
                 </div>
-                <p className="px-2 pb-1 pt-4 text-xs leading-relaxed text-ink/70 sm:text-[13px]">
-                  {activeCategory.lead}
-                </p>
+                <div className="flex flex-col gap-2 p-6 sm:p-8">
+                  <p className="font-serif text-2xl font-medium italic leading-tight tracking-[0.02em] text-ink sm:text-3xl">
+                    {activeCategory.italianHeading}
+                  </p>
+                  <p className="text-sm leading-relaxed text-ink/75">
+                    {activeCategory.lead}
+                  </p>
+                </div>
               </div>
             </div>
 
             {/* Dish List Column */}
             <div className="lg:col-span-7">
-              <div className="divide-y divide-ink/12 border-t border-b border-ink/12">
+              <div className="divide-y divide-ink/12 border-y border-ink/12">
                 {activeCategory.items.map((dish, idx) => (
                   <motion.div
                     key={dish.name}
@@ -158,22 +153,22 @@ export function MenuPreview() {
                       delay: idx * 0.05,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="py-6 transition-colors duration-300 sm:py-7"
+                    className="flex flex-col gap-2 py-6 sm:py-7"
                   >
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                      <h3 className="font-serif text-2xl font-semibold tracking-[0.01em] text-ink sm:text-[1.75rem]">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
+                      <h3 className="font-serif text-2xl font-semibold leading-tight tracking-[0.01em] text-ink sm:text-[1.75rem]">
                         {dish.name}
                       </h3>
                       {dish.tag && (
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-terracotta">
+                        <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.24em] text-terracotta">
                           {dish.tag}
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 font-serif text-sm italic text-ink/60 sm:text-[0.95rem]">
+                    <p className="font-serif text-sm italic leading-snug text-ink/60 sm:text-[0.95rem]">
                       {dish.italianSubtitle}
                     </p>
-                    <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink/78">
+                    <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink/80">
                       {dish.description}
                     </p>
                   </motion.div>
@@ -181,8 +176,8 @@ export function MenuPreview() {
               </div>
 
               {/* Full Menu Action */}
-              <div className="mt-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs leading-relaxed text-ink/60">
+              <div className="mt-8 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs leading-relaxed text-ink/65">
                   A curated selection of house favorites. Seasonal specials
                   available daily at both Cairo locations.
                 </p>
@@ -190,7 +185,7 @@ export function MenuPreview() {
                   <button
                     type="button"
                     onClick={handleFullMenuClick}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-2.5 rounded-sm bg-ink px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-parchment transition-all duration-300 hover:bg-terracotta"
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-sm bg-ink px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-parchment transition-all duration-300 hover:bg-terracotta"
                   >
                     <BookOpen className="h-3.5 w-3.5" />
                     View Full Menu
@@ -200,7 +195,7 @@ export function MenuPreview() {
                     href={RESTAURANT_CONFIG.fullMenuUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-2.5 rounded-sm bg-ink px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-parchment transition-all duration-300 hover:bg-terracotta"
+                    className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-sm bg-ink px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-parchment transition-all duration-300 hover:bg-terracotta"
                   >
                     <BookOpen className="h-3.5 w-3.5" />
                     View Full Menu
@@ -216,7 +211,7 @@ export function MenuPreview() {
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    className="mt-5 rounded-sm border border-ink/15 bg-parchment-deep px-5 py-4 text-xs leading-relaxed text-ink/80"
+                    className="mt-5 rounded-sm border border-ink/15 bg-parchment-deep p-5 text-xs leading-relaxed text-ink/80"
                   >
                     <span className="font-semibold text-ink">
                       Full digital menu PDF link is configurable:

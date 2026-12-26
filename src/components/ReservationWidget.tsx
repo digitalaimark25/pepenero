@@ -8,7 +8,6 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import {
@@ -336,22 +335,21 @@ export function ReservationWidget({
         className="mx-auto max-w-2xl overflow-hidden rounded-sm border border-gold/45 bg-surface shadow-[0_32px_90px_rgba(0,0,0,0.65)]"
       >
         {/* Top Banner */}
-        <div className="border-b border-warm bg-gradient-to-b from-surface-elevated to-surface px-6 py-8 text-center sm:px-10">
-          <Image
+        <div className="border-b border-warm bg-gradient-to-b from-surface-elevated to-surface p-6 text-center sm:p-8 md:p-10">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src={BRAND_MEDIA.logoLight}
             alt="Pepenero Ristorante Italiano"
-            width={154}
-            height={53}
-            className="mx-auto h-9 w-auto"
+            className="mx-auto h-9 w-auto object-contain md:h-10"
           />
-          <div className="mx-auto mt-5 inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-4 py-1 text-[10px] font-semibold uppercase tracking-[0.26em] text-gold">
+          <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.26em] text-gold">
             <Check className="h-3.5 w-3.5" />
             Reservation Received
           </div>
-          <h3 className="mt-4 font-serif text-3xl font-medium text-parchment sm:text-4xl">
+          <h3 className="mt-4 font-serif text-3xl font-medium leading-tight text-parchment sm:text-4xl">
             Ci Vediamo a Tavola
           </h3>
-          <p className="mt-2 text-xs leading-relaxed text-muted sm:text-sm">
+          <p className="mt-3 text-sm leading-relaxed text-muted">
             We look forward to welcoming you,{" "}
             <span className="text-parchment">
               {confirmedReservation.customerName}
@@ -360,17 +358,9 @@ export function ReservationWidget({
           </p>
         </div>
 
-        {/* Perforated Ticket Divider */}
-        <div className="relative flex items-center bg-surface px-2">
-          <span
-            aria-hidden="true"
-            className="-ml-5 h-6 w-6 rounded-full border-r border-gold/40 bg-[#12100E]"
-          />
-          <div className="mx-3 flex-1 border-t border-dashed border-gold/35" />
-          <span
-            aria-hidden="true"
-            className="-mr-5 h-6 w-6 rounded-full border-l border-gold/40 bg-[#12100E]"
-          />
+        {/* Clean Dashed Ticket Divider (zero negative margins) */}
+        <div aria-hidden="true" className="bg-surface px-6 sm:px-8 md:px-10">
+          <div className="border-t border-dashed border-gold/35" />
         </div>
 
         {/* Code + Scannable QR */}
@@ -868,7 +858,7 @@ export function ReservationWidget({
                 </div>
 
                 {/* Horizontal 14-day Quick Strip */}
-                <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
+                <div className="flex gap-2.5 overflow-x-auto pb-2">
                   {quickDates.map((d) => {
                     const isSelected = d.date === selectedDate;
                     return (
