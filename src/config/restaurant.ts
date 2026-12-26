@@ -5,8 +5,9 @@ import type { BranchId } from "@/types/reservation";
 /**
  * Centralized Restaurant & Menu Data — Pepenero Ristorante Italiano
  * ---------------------------------------------------------------------------
- * Official social profiles, email, menu links, and dishes synced from
- * https://linktr.ee/pepenero.eg and https://tybl.co/pepenero/menu.html?menu=general
+ * Official social profiles, email, menu links, dishes, EGP prices, and real
+ * dish photography synced from https://linktr.ee/pepenero.eg and
+ * https://tybl.co/pepenero/menu.html?menu=general
  */
 
 export const RESTAURANT_CONFIG = {
@@ -87,6 +88,7 @@ export interface MenuItem {
   italianSubtitle?: string;
   description: string;
   price?: number;
+  image?: string;
   tag?:
     | "Signature"
     | "Tableside"
@@ -154,8 +156,8 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     label: "Antipasti",
     italianHeading: "Starters & Salads",
     lead: "Fresh Mediterranean starters, imported buffalo mozzarella, and our beloved Weekend Salad Buffet.",
-    image: SITE_MEDIA.menuAntipasti,
-    imageAlt: "Curated Italian antipasti platter with olives, cheeses, and cured meats",
+    image: "/images/menu/buffet-di-insalate.jpg",
+    imageAlt: "Pepenero Buffet di Insalate Mediterranean salad bar",
     items: [
       {
         name: "Buffet di Insalate",
@@ -163,6 +165,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "One-visit trip to our abundant Mediterranean antipasti and fresh seasonal salad bar.",
         price: 480,
+        image: "/images/menu/buffet-di-insalate.jpg",
         tag: "Weekend Only",
       },
       {
@@ -171,6 +174,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Chilled roasted eggplant layered with bright tomato sauce and creamy Italian stracciatella.",
         price: 420,
+        image: "/images/menu/parmigiana-fredda.jpg",
         tag: "New",
       },
       {
@@ -179,6 +183,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Creamy artisan burrata served with ripe tomatoes, fresh basil, and extra-virgin olive oil.",
         price: 520,
+        image: "/images/menu/burrata-e-pomodori.jpg",
         tag: "New",
       },
       {
@@ -187,6 +192,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Fresh tomato and Italian buffalo mozzarella finished with basil pesto and cold-pressed olive oil.",
         price: 460,
+        image: "/images/menu/caprese.jpg",
       },
       {
         name: "Carpaccio di Manzo",
@@ -194,6 +200,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Thinly sliced raw beef with wild rucola, shaved Parmesan, aged balsamic vinegar, and olive oil.",
         price: 630,
+        image: "/images/menu/carpaccio-di-manzo.jpg",
       },
       {
         name: "Arancini di Riso",
@@ -201,6 +208,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Golden crisp risotto spheres served over classic Italian Pomodoro sauce.",
         price: 350,
+        image: "/images/menu/arancini-di-riso.jpg",
       },
     ],
   },
@@ -208,9 +216,9 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     id: "primi",
     label: "Primi Piatti",
     italianHeading: "Pasta & Risotto",
-    lead: "Homemade egg pasta, stuffed cannelloni, and fragrant mushroom risotto crafted daily in our kitchen.",
-    image: SITE_MEDIA.homemadePasta,
-    imageAlt: "Fresh handmade Italian pasta tossed in rich sauce",
+    lead: "Homemade egg pasta, baked lasagna, and fragrant mushroom risotto crafted daily in our kitchen.",
+    image: "/images/menu/lasagna-milanese.jpg",
+    imageAlt: "Pepenero homemade Lasagna Milanese",
     items: [
       {
         name: "Lasagna Milanese",
@@ -218,6 +226,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Layers of homemade pasta with tomato sauce, mozzarella, velvety béchamel, minced beef, and Parmigiano.",
         price: 420,
+        image: "/images/menu/lasagna-milanese.jpg",
         tag: "Signature",
       },
       {
@@ -226,6 +235,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Hand-cut golden tagliatelle ribbons topped with slow-simmered tomato sauce and minced beef.",
         price: 420,
+        image: "/images/menu/tagliatelle-al-ragu.jpg",
       },
       {
         name: "Risotto ai Funghi e Tartufo",
@@ -233,6 +243,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Creamy Italian risotto folded with woodland mushrooms and fragrant black truffle oil.",
         price: 530,
+        image: "/images/menu/risotto-funghi-tartufo.jpg",
         tag: "Signature",
       },
       {
@@ -241,6 +252,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Thick spaghetoni tossed in tomato sauce, creamy mascarpone, sweet basil, and Parmesan.",
         price: 490,
+        image: "/images/menu/spaghetoni-pesto-siciliano.jpg",
         tag: "New",
       },
       {
@@ -249,6 +261,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Homemade potato gnocchi baked with rich tomato sauce, melted mozzarella, and Parmesan.",
         price: 390,
+        image: "/images/menu/gnocchi-alla-sorrentina.jpg",
       },
       {
         name: "Rigatoni alla Carbonara",
@@ -256,6 +269,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Rigatoni coated in silky egg, cream, Parmesan, and savory smoked turkey.",
         price: 420,
+        image: "/images/menu/rigatoni-carbonara.jpg",
       },
     ],
   },
@@ -263,9 +277,9 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     id: "secondi",
     label: "Secondi",
     italianHeading: "Dalla Cucina",
-    lead: "Signature Filetto Pepe Nero, breaded Milanese veal, and mixed pasta-and-protein plates served with rosemary potatoes.",
-    image: SITE_MEDIA.menuSecondi,
-    imageAlt: "Refined Italian main course presentation",
+    lead: "Signature Filetto Pepe Nero, breaded Milanese veal, and salmon risotto served fresh from our kitchen.",
+    image: "/images/menu/local-filetto-pepe-nero.jpg",
+    imageAlt: "Pepenero signature Filetto Pepe Nero with black pepper sauce",
     items: [
       {
         name: "Local Filetto Pepe Nero",
@@ -273,6 +287,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Local beef fillet with our signature cracked black pepper or porcini mushroom sauce and rosemary potatoes.",
         price: 1250,
+        image: "/images/menu/local-filetto-pepe-nero.jpg",
         tag: "Signature",
       },
       {
@@ -281,6 +296,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Prime imported veal fillet with black pepper or porcini mushroom sauce and rosemary potatoes.",
         price: 1500,
+        image: "/images/menu/imported-filetto-pepe-nero.jpg",
         tag: "Signature",
       },
       {
@@ -289,6 +305,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Crispy breaded veal topped with baby rucola, cherry tomatoes, creamy stracciatella, and balsamic glaze.",
         price: 820,
+        image: "/images/menu/cotoletta-pepenero.jpg",
         tag: "New",
       },
       {
@@ -297,6 +314,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Golden pan-fried breaded veal served alongside roasted rosemary potatoes.",
         price: 750,
+        image: "/images/menu/cotoletta-alla-milanese.jpg",
       },
       {
         name: "Scaloppine ai Porcini",
@@ -304,6 +322,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Tender chicken scallops simmered in earthy porcini mushroom sauce with rosemary potatoes.",
         price: 530,
+        image: "/images/menu/scaloppine-ai-porcini.jpg",
       },
       {
         name: "Filetto di Salmone con Risotto",
@@ -311,6 +330,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Seared salmon fillet paired with fragrant tomato basil risotto.",
         price: 870,
+        image: "/images/menu/filetto-di-salmone-risotto.jpg",
       },
     ],
   },
@@ -319,8 +339,8 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     label: "Pizza",
     italianHeading: "Dal Forno a Legna",
     lead: "Artisanal pizza topped with authentic Italian buffalo mozzarella and baked to golden perfection.",
-    image: SITE_MEDIA.menuPizza,
-    imageAlt: "Artisanal Neapolitan pizza with fresh basil baked in a wood-fired oven",
+    image: "/images/menu/pizza-bresaola-stracciatella.jpg",
+    imageAlt: "Pepenero Pizza Bresaola e Stracciatella",
     items: [
       {
         name: "Pizza Pepenero",
@@ -328,6 +348,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Tomato sauce, Italian buffalo mozzarella, black olives, seasoned chicken, and cracked black pepper.",
         price: 530,
+        image: "/images/menu/pizza-pepenero.jpg",
         tag: "Signature",
       },
       {
@@ -336,6 +357,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Tomato sauce, air-cured bresaola, fresh rucola, crushed pistachio, and creamy stracciatella.",
         price: 530,
+        image: "/images/menu/pizza-bresaola-stracciatella.jpg",
         tag: "New",
       },
       {
@@ -344,6 +366,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Rich tomato sauce and Italian buffalo mozzarella crowned with a whole creamy burrata.",
         price: 550,
+        image: "/images/menu/pizza-burrata.jpg",
         tag: "Signature",
       },
       {
@@ -352,6 +375,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "White mushroom pizza finished with aromatic truffle oil, baby rucola, and shaved Parmesan.",
         price: 530,
+        image: "/images/menu/pizza-funghi-tartufo.jpg",
       },
       {
         name: "Pizza Quattro Formaggi",
@@ -359,6 +383,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Tomato sauce, Italian buffalo mozzarella, Gorgonzola, Provolone, and aged Parmesan.",
         price: 500,
+        image: "/images/menu/pizza-quattro-formaggi.jpg",
       },
       {
         name: "Pizza Margherita",
@@ -366,6 +391,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Simple, timeless Italian tomato sauce topped with fresh buffalo mozzarella.",
         price: 440,
+        image: "/images/menu/pizza-margherita.jpg",
       },
     ],
   },
@@ -374,8 +400,8 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     label: "Dolce",
     italianHeading: "Desserts",
     lead: "Classic Italian finales crafted daily — pair with our espresso or hazelnut cappuccino.",
-    image: SITE_MEDIA.menuDolce,
-    imageAlt: "Classic layered Italian tiramisu dusted with dark cocoa powder",
+    image: "/images/menu/tiramisu.jpg",
+    imageAlt: "Pepenero classic Italian tiramisu",
     items: [
       {
         name: "Panna Cotta",
@@ -383,6 +409,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Silky vanilla cream pudding crowned with fresh seasonal mixed berries.",
         price: 240,
+        image: "/images/menu/panna-cotta.jpg",
         tag: "Signature",
       },
       {
@@ -391,6 +418,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Rich dark chocolate biscuit roll served chilled with a scoop of creamy gelato.",
         price: 280,
+        image: "/images/menu/salame-al-cioccolato.jpg",
         tag: "Signature",
       },
       {
@@ -399,6 +427,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Espresso-soaked ladyfingers layered with airy mascarpone cream and cocoa.",
         price: 280,
+        image: "/images/menu/tiramisu.jpg",
         tag: "Seasonal",
       },
       {
@@ -407,6 +436,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Warm baked dough finished with generous Nutella and a dusting of powdered sugar.",
         price: 330,
+        image: "/images/menu/pizza-dolce.jpg",
       },
       {
         name: "Nutella Calzone",
@@ -414,6 +444,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         description:
           "Crisp wood-fired Italian calzone generously stuffed with molten Nutella.",
         price: 480,
+        image: "/images/menu/nutella-calzone.jpg",
       },
     ],
   },
