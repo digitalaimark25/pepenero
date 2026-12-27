@@ -16,7 +16,6 @@ const STATUS_LABELS: Record<ReservationStatus, string> = {
 const SOURCE_LABELS: Record<ReservationSource, string> = {
   web: "Web",
   phone: "Phone",
-  walk_in: "Walk-in",
 };
 
 /**

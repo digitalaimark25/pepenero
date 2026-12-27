@@ -6,9 +6,7 @@ import {
   AlertCircle,
   Check,
   Loader2,
-  Phone,
   Sparkles,
-  UserPlus,
   X,
 } from "lucide-react";
 import {
@@ -26,7 +24,6 @@ import type {
   BranchId,
   Occasion,
   Reservation,
-  ReservationSource,
   ReservationStatus,
   SeatingZone,
 } from "@/types/reservation";
@@ -53,8 +50,6 @@ export function ManualBookingModal({
   const [timeSlot, setTimeSlot] = useState<string>("20:00");
   const [guests, setGuests] = useState<number>(2);
   const [seatingZone, setSeatingZone] = useState<SeatingZone>("Indoor");
-  const [source, setSource] =
-    useState<Extract<ReservationSource, "phone" | "walk_in">>("phone");
   const [status, setStatus] =
     useState<Extract<ReservationStatus, "confirmed" | "seated">>("confirmed");
   const [customerName, setCustomerName] = useState("");
@@ -81,11 +76,6 @@ export function ManualBookingModal({
     branch.slotIntervalMinutes
   );
 
-  const handleSourceChange = (nextSource: "phone" | "walk_in") => {
-    setSource(nextSource);
-    setStatus(nextSource === "walk_in" ? "seated" : "confirmed");
-  };
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
@@ -95,18 +85,17 @@ export function ManualBookingModal({
       return;
     }
 
-    let finalPhone = customerPhone.trim();
-    if (finalPhone) {
-      const normalized = normalizeEgyptianPhone(finalPhone);
-      if (!normalized) {
-        setError(
-          "Please enter a valid 11-digit Egyptian mobile number (or leave blank for walk-ins)."
-        );
-        return;
-      }
-      finalPhone = normalized;
-    } else if (source === "phone") {
+    const trimmedPhone = customerPhone.trim();
+    if (!trimmedPhone) {
       setError("Phone number is required for phone reservations.");
+      return;
+    }
+
+    const normalizedPhone = normalizeEgyptianPhone(trimmedPhone);
+    if (!normalizedPhone) {
+      setError(
+        "Please enter a valid 11-digit Egyptian mobile number (010, 011, 012, or 015)."
+      );
       return;
     }
 
@@ -119,10 +108,10 @@ export function ManualBookingModal({
         guests,
         seatingZone,
         customerName: customerName.trim(),
-        customerPhone: finalPhone,
+        customerPhone: normalizedPhone,
         occasion,
         notes: notes.trim(),
-        source,
+        source: "phone",
         status,
         allowOverbook,
       });
@@ -173,7 +162,7 @@ export function ManualBookingModal({
                   id="manual-booking-title"
                   className="font-serif text-2xl font-medium text-parchment"
                 >
-                  Add Phone / Walk-in Booking
+                  Add Phone Booking
                 </h2>
               </div>
               <button
@@ -191,33 +180,6 @@ export function ManualBookingModal({
               onSubmit={handleSubmit}
               className="flex-1 space-y-5 overflow-y-auto px-6 py-6"
             >
-              {/* Source & Default Status */}
-              <div className="grid gap-3 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => handleSourceChange("phone")}
-                  className={`flex cursor-pointer items-center justify-center gap-2 rounded-sm border py-3 text-xs font-semibold uppercase tracking-[0.18em] transition-colors ${
-                    source === "phone"
-                      ? "border-gold bg-gold text-espresso"
-                      : "border-warm bg-espresso/50 text-parchment/85 hover:border-warm-strong"
-                  }`}
-                >
-                  <Phone className="h-3.5 w-3.5" />
-                  Phone Call
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSourceChange("walk_in")}
-                  className={`flex cursor-pointer items-center justify-center gap-2 rounded-sm border py-3 text-xs font-semibold uppercase tracking-[0.18em] transition-colors ${
-                    source === "walk_in"
-                      ? "border-gold bg-gold text-espresso"
-                      : "border-warm bg-espresso/50 text-parchment/85 hover:border-warm-strong"
-                  }`}
-                >
-                  <UserPlus className="h-3.5 w-3.5" />
-                  Walk-in Guest
-                </button>
-              </div>
 
               {/* Branch + Status */}
               <div className="grid gap-4 sm:grid-cols-2">
@@ -372,7 +334,7 @@ export function ManualBookingModal({
                     htmlFor="manual-phone"
                     className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.22em] text-gold"
                   >
-                    Mobile {source === "phone" ? "*" : "(Optional)"}
+                    Mobile *
                   </label>
                   <input
                     id="manual-phone"

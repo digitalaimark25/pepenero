@@ -5,7 +5,7 @@ import type { BranchAccess, StaffProfile, StaffRole } from "@/types/staff";
 
 /**
  * Fallback role mapping used if Firestore `staffUsers/{email}` does not yet
- * contain a record (e.g., immediate demo testing after creating Auth accounts).
+ * contain a record for one of the configured staff accounts.
  */
 export const FALLBACK_STAFF_MAP: Record<
   string,
@@ -49,7 +49,7 @@ export function getFallbackStaffProfile(email: string): StaffProfile | null {
 
 /**
  * Resolves a staff user's role & branch access from Firestore `staffUsers/{email}`,
- * falling back cleanly to `FALLBACK_STAFF_MAP` so demo accounts work immediately.
+ * falling back cleanly to `FALLBACK_STAFF_MAP` for configured staff accounts.
  */
 export async function resolveStaffProfile(
   email: string | null | undefined
@@ -82,7 +82,7 @@ export async function resolveStaffProfile(
         };
       }
     } catch {
-      // Fall through to demo mapping if rules restrict staffUsers reads or offline
+      // Fall through to configured staff mapping if staffUsers read is unavailable
     }
   }
 

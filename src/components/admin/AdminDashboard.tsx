@@ -19,7 +19,6 @@ import {
   Phone,
   Plus,
   Search,
-  Settings,
   SlidersHorizontal,
   Sparkles,
   UserCheck,
@@ -48,7 +47,6 @@ import { exportReservationsToExcel } from "@/lib/exportExcel";
 import { signOutStaff } from "@/lib/staffAuth";
 import { FloorControlsTab } from "@/components/admin/FloorControlsTab";
 import { ManualBookingModal } from "@/components/admin/ManualBookingModal";
-import { SettingsTab } from "@/components/admin/SettingsTab";
 import type {
   BranchId,
   Reservation,
@@ -62,7 +60,7 @@ interface AdminDashboardProps {
   onSignedOut: () => void;
 }
 
-type AdminTab = "live_floor" | "floor_controls" | "settings";
+type AdminTab = "live_floor" | "floor_controls";
 type StatusFilter = "all" | ReservationStatus;
 
 const STATUS_CHIPS: { value: StatusFilter; label: string }[] = [
@@ -96,7 +94,6 @@ const STATUS_LABELS: Record<ReservationStatus, string> = {
 const SOURCE_LABELS: Record<ReservationSource, string> = {
   web: "Web",
   phone: "Phone",
-  walk_in: "Walk-in",
 };
 
 const emptySubscribe = () => () => {};
@@ -135,7 +132,7 @@ export function AdminDashboard({ profile, onSignedOut }: AdminDashboardProps) {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [manualOpen, setManualOpen] = useState(false);
-  const [manualSeed, setManualSeed] = useState(0);
+  const [manualModalKey, setManualModalKey] = useState(0);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -344,13 +341,13 @@ export function AdminDashboard({ profile, onSignedOut }: AdminDashboardProps) {
             <button
               type="button"
               onClick={() => {
-                setManualSeed((prev) => prev + 1);
+                setManualModalKey((prev) => prev + 1);
                 setManualOpen(true);
               }}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm bg-gold px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-espresso transition-colors hover:bg-gold-soft sm:px-4"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Add Phone / Walk-in</span>
+              <span className="hidden sm:inline">Add Phone Booking</span>
               <span className="sm:hidden">Add Booking</span>
             </button>
 
@@ -410,18 +407,6 @@ export function AdminDashboard({ profile, onSignedOut }: AdminDashboardProps) {
                 <SlidersHorizontal className="h-3.5 w-3.5" />
                 <span>Floor Controls</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("settings")}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-sm px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition-colors sm:px-4 ${
-                  activeTab === "settings"
-                    ? "bg-gold/15 text-gold border border-gold/45"
-                    : "border border-transparent text-muted hover:text-parchment"
-                }`}
-              >
-                <Settings className="h-3.5 w-3.5" />
-                <span>Settings</span>
-              </button>
             </nav>
 
             {/* Branch Filter (Owner) or Locked Badge (Host) */}
@@ -461,9 +446,7 @@ export function AdminDashboard({ profile, onSignedOut }: AdminDashboardProps) {
 
       {/* Main Content */}
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        {activeTab === "settings" ? (
-          <SettingsTab profile={profile} onToast={showToast} />
-        ) : activeTab === "floor_controls" ? (
+        {activeTab === "floor_controls" ? (
           <FloorControlsTab
             branchId={isOwner ? controlsBranch : lockedBranch}
             onChangeBranch={setControlsBranch}
@@ -656,7 +639,7 @@ export function AdminDashboard({ profile, onSignedOut }: AdminDashboardProps) {
                 </p>
                 <p className="mt-1.5 text-xs text-muted">
                   {selectedDate ? formatReadableDate(selectedDate) : ""} · Adjust
-                  your filters or log a phone/walk-in booking above.
+                  your filters or log a phone booking above.
                 </p>
               </div>
             ) : (
@@ -709,11 +692,6 @@ export function AdminDashboard({ profile, onSignedOut }: AdminDashboardProps) {
                             <span className="inline-flex items-center rounded-sm border border-warm bg-espresso px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
                               {SOURCE_LABELS[res.source]}
                             </span>
-                            {res.isDemo && (
-                              <span className="inline-flex items-center rounded-sm border border-gold/35 bg-gold/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">
-                                Demo
-                              </span>
-                            )}
                           </div>
 
                           <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -863,9 +841,9 @@ export function AdminDashboard({ profile, onSignedOut }: AdminDashboardProps) {
         )}
       </main>
 
-      {/* Manual Phone / Walk-in Booking Modal */}
+      {/* Manual Phone Booking Modal */}
       <ManualBookingModal
-        key={manualSeed}
+        key={manualModalKey}
         open={manualOpen}
         onClose={() => setManualOpen(false)}
         defaultBranchId={defaultManualBranch}

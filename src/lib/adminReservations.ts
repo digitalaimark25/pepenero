@@ -76,17 +76,11 @@ function mapReservationDoc(id: string, data: Record<string, unknown>): Reservati
       data.status === "cancelled"
         ? data.status
         : "pending",
-    source:
-      data.source === "web" ||
-      data.source === "phone" ||
-      data.source === "walk_in"
-        ? data.source
-        : "web",
+    source: data.source === "web" ? "web" : "phone",
     createdAt:
       typeof data.createdAt === "string"
         ? data.createdAt
         : (data.createdAt as Reservation["createdAt"]) ?? "",
-    isDemo: Boolean(data.isDemo),
   };
 }
 
@@ -277,13 +271,13 @@ export interface CreateStaffReservationInput {
   customerPhone: string;
   occasion: Occasion;
   notes: string;
-  source: Extract<ReservationSource, "phone" | "walk_in">;
+  source: Extract<ReservationSource, "phone">;
   status: Extract<ReservationStatus, "confirmed" | "seated">;
   allowOverbook?: boolean;
 }
 
 /**
- * Logs a manual Phone or Walk-in booking into `reservations` and increments
+ * Logs a manual Phone booking into `reservations` and increments
  * `slotControls/{branchId}_{date}.bookedBySlot[timeSlot]` atomically.
  */
 export async function createStaffReservation(

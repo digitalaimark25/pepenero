@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2, Lock, ShieldCheck } from "lucide-react";
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2, Lock } from "lucide-react";
 import { BRAND_MEDIA } from "@/config/media";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import { mapAuthErrorMessage, signInStaff } from "@/lib/staffAuth";
@@ -11,12 +11,6 @@ import type { StaffProfile } from "@/types/staff";
 interface AdminLoginGateProps {
   onSuccess: (profile: StaffProfile) => void;
 }
-
-const ROLE_HINTS = [
-  { email: "owner@pepenero.eg", label: "Owner · All Branches" },
-  { email: "korba@pepenero.eg", label: "Host · Korba" },
-  { email: "newcairo@pepenero.eg", label: "Host · New Cairo" },
-] as const;
 
 export function AdminLoginGate({ onSuccess }: AdminLoginGateProps) {
   const [email, setEmail] = useState("");
@@ -164,33 +158,7 @@ export function AdminLoginGate({ onSuccess }: AdminLoginGateProps) {
             </button>
           </form>
 
-          {/* Role Account Hints */}
-          <div className="mt-7 border-t border-warm pt-5">
-            <p className="mb-3 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">
-              <ShieldCheck className="h-3.5 w-3.5 text-gold/80" />
-              Role-Based Accounts
-            </p>
-            <div className="space-y-1.5">
-              {ROLE_HINTS.map((hint) => (
-                <button
-                  key={hint.email}
-                  type="button"
-                  onClick={() => {
-                    setEmail(hint.email);
-                    setError(null);
-                  }}
-                  className="flex w-full cursor-pointer flex-col items-start gap-0.5 rounded-sm border border-warm/70 bg-espresso/40 px-3.5 py-2.5 text-left text-[11px] transition-colors hover:border-gold/50 hover:bg-surface-elevated sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:py-2"
-                >
-                  <span className="font-mono text-parchment/90">{hint.email}</span>
-                  <span className="shrink-0 text-[10px] uppercase tracking-[0.14em] text-gold">
-                    {hint.label}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-6 text-center">
+          <div className="mt-7 border-t border-warm pt-5 text-center">
             <Link
               href="/"
               className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-muted transition-colors hover:text-gold"

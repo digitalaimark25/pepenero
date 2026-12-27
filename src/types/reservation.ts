@@ -19,7 +19,7 @@ export type ReservationStatus =
   | "no_show"
   | "cancelled";
 
-export type ReservationSource = "web" | "phone" | "walk_in";
+export type ReservationSource = "web" | "phone";
 
 export interface Reservation {
   id: string;
@@ -36,8 +36,6 @@ export interface Reservation {
   status: ReservationStatus;
   source: ReservationSource;
   createdAt: Timestamp | string;
-  /** True only for pitch/demo records created via the Owner Demo Tools */
-  isDemo?: boolean;
 }
 
 export interface SlotControl {

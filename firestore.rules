@@ -56,7 +56,7 @@ rules_version = '2';
 //   - isClosedAllDay: bool (must be false on public create)
 //
 // Collection: reservations
-// Document ID: Auto-generated ID, or deterministic 'pep_demo_*' ID for staff demo seeds (must equal `id` field)
+// Document ID: Auto-generated ID (must equal `id` field)
 // Fields:
 //   - id: string (required, immutable, equals docId)
 //   - bookingCode: string (required, immutable, 'PEP-KRB-####' or 'PEP-NC-####')
@@ -73,7 +73,6 @@ rules_version = '2';
 //   - source: string (required, immutable, 'web' on public create; 'web' | 'phone' | 'walk_in' for staff)
 //   - createdAt: timestamp (required, immutable, must equal request.time on create)
 //   - updatedAt: timestamp (optional, set by staff on update, must equal request.time)
-//   - isDemo: bool (optional, staff-only; strictly forbidden on public create)
 //
 // Collection: staffUsers
 // Document ID: Lowercase staff email address (e.g., 'owner@pepenero.eg')
@@ -373,8 +372,8 @@ service cloud.firestore {
     }
 
     // Validator for staff reservation creates and updates (supports walk-ins without
-    // phone, manual overbooked/large parties up to 100 guests, status updates
-    // setting `updatedAt: serverTimestamp()`, and optional `isDemo: bool` for demo seeds).
+    // phone, manual overbooked/large parties up to 100 guests, and status updates
+    // setting `updatedAt: serverTimestamp()`).
     function isValidStaffReservation(docId, data) {
       return hasRequiredFields([
           'id',
@@ -407,8 +406,7 @@ service cloud.firestore {
           'status',
           'source',
           'createdAt',
-          'updatedAt',
-          'isDemo'
+          'updatedAt'
         ]) &&
         data.id is string &&
         data.id == docId &&
@@ -432,8 +430,7 @@ service cloud.firestore {
         isValidStatus(data.status) &&
         isValidSource(data.source) &&
         data.createdAt is timestamp &&
-        (!('updatedAt' in data) || data.updatedAt is timestamp) &&
-        (!('isDemo' in data) || data.isDemo is bool);
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
     // =========================================================================

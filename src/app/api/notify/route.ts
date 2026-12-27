@@ -39,14 +39,7 @@ function escapeHtml(value: string): string {
 }
 
 function formatSourceLabel(source?: string): string {
-  switch (source) {
-    case "phone":
-      return "Phone";
-    case "walk_in":
-      return "Walk-in";
-    default:
-      return "Web";
-  }
+  return source === "phone" ? "Phone" : "Web";
 }
 
 function normalizeTelHref(phone: string): string {
